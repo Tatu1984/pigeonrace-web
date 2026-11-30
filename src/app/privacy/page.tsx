@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMPANY, LegalPage, Mail } from "@/components/legal/legal-page";
+import { COMPANY, CONTACT_EMAIL, LegalPage, Mail } from "@/components/legal/legal-page";
 import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -158,7 +158,7 @@ export default function PrivacyPolicyPage() {
       <p>
         {COMPANY}
         <br />
-        Email: <Mail />
+        {CONTACT_EMAIL && <>Email: <Mail /></>}
       </p>
     </LegalPage>
   );

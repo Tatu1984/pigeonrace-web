@@ -87,7 +87,7 @@ export default function EventsPage() {
         <div className="rounded-md border overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-[#7c3aed] text-white">
+              <tr className="bg-primary text-white">
                 <th className="text-left px-4 py-3 font-medium">Event</th>
                 <th className="text-left px-4 py-3 font-medium">Date</th>
                 <th className="text-left px-4 py-3 font-medium">Races</th>

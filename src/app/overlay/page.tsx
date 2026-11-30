@@ -74,7 +74,7 @@ function OverlayPicker() {
         <button
           onClick={go}
           style={{
-            background: "#0891b2",
+            background: "var(--brand-primary)",
             border: "none",
             borderRadius: 8,
             color: "#fff",

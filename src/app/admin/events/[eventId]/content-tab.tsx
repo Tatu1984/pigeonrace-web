@@ -30,7 +30,7 @@ interface Video {
   race?: { name?: string | null; raceNumber?: number | null } | null;
 }
 
-/** The sections AGN publishes, offered so an organizer starts from a shape. */
+/** Common sections, offered so an organizer starts from a shape. */
 const STARTER_SECTIONS = [
   "Perch Fees",
   "Entry Fees",
@@ -250,7 +250,7 @@ export function ContentTab({ eventId }: { eventId: string }) {
             <Skeleton className="h-24 w-full" />
           ) : sections.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No sections yet. Add one — the buttons above offer the headings AGN uses.
+              No sections yet. Add one — the buttons above offer the common headings.
             </p>
           ) : (
             <div className="space-y-1.5">

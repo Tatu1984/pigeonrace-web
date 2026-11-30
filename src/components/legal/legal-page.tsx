@@ -31,6 +31,7 @@ export function LegalPage({
 }
 
 export function Mail({ subject }: { subject?: string }) {
+  if (!CONTACT_EMAIL) return <>the contact details in the app</>;
   const href = subject
     ? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
     : `mailto:${CONTACT_EMAIL}`;
