@@ -136,7 +136,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ eventId
       )}
 
       <Tabs value={activeTab} onValueChange={(val) => { setActiveTab(val); setVisitedTabs(prev => new Set(prev).add(val)); }} className="w-full">
-        <TabsList className="grid w-full grid-cols-19">
+        <TabsList className="grid w-full grid-cols-17">
           {tabAllowed("events.view") && <TabsTrigger value="details" data-tour="details" title={tabHelp.details.blurb}>Details</TabsTrigger>}
           {tabAllowed("breeders.view") && <TabsTrigger value="breeders" data-tour="breeders" title={tabHelp.breeders.blurb}>Breeders</TabsTrigger>}
           {tabAllowed("birds.view") && <TabsTrigger value="birds" data-tour="birds" title={tabHelp.birds.blurb}>Birds</TabsTrigger>}
@@ -150,9 +150,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ eventId
           {tabAllowed("birds.view") && <TabsTrigger value="history" data-tour="history" title={tabHelp.history.blurb}>History</TabsTrigger>}
           {tabAllowed("payments.view") && <TabsTrigger value="defaulters" data-tour="defaulters" title={tabHelp.defaulters.blurb}>Defaulters</TabsTrigger>}
           {tabAllowed("store.view") && <TabsTrigger value="store" data-tour="store" title={tabHelp.store.blurb}>Store</TabsTrigger>}
-          {tabAllowed("calcutta.view") && <TabsTrigger value="calcutta" data-tour="calcutta" title={tabHelp.calcutta.blurb}>Calcutta</TabsTrigger>}
           {tabAllowed("races.view") && <TabsTrigger value="averages" data-tour="averages" title={tabHelp.averages.blurb}>Averages</TabsTrigger>}
-          {tabAllowed("tournaments.view") && <TabsTrigger value="tournaments" data-tour="tournaments" title={tabHelp.tournaments.blurb}>Knockout</TabsTrigger>}
           {tabAllowed("classes.view") && <TabsTrigger value="classes" data-tour="classes" title={tabHelp.classes.blurb}>Classes</TabsTrigger>}
           {tabAllowed("content.view") && <TabsTrigger value="content" data-tour="content" title={tabHelp.content.blurb}>Rules</TabsTrigger>}
           {tabAllowed("accounting.view") && <TabsTrigger value="accounting" data-tour="accounting" title={tabHelp.accounting.blurb}>Accounting</TabsTrigger>}

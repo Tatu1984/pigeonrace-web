@@ -150,18 +150,6 @@ function SetupTab({ eventId, config, onSaved }: { eventId: string; config: Calcu
             <Label>Bidding Duration (seconds)</Label>
             <Input type="number" value={biddingDuration} onChange={(e) => setBiddingDuration(e.target.value)} />
           </div>
-          <div>
-            <Label>Anti-snipe Duration (seconds)</Label>
-            <Input type="number" value={antiSnipeDuration} onChange={(e) => setAntiSnipeDuration(e.target.value)} />
-          </div>
-          <div className="col-span-2">
-            <Label>Bid Raise Options (comma-separated)</Label>
-            <Input value={bidRaiseOptions} onChange={(e) => setBidRaiseOptions(e.target.value)} placeholder="10,50,100,500" />
-          </div>
-          <div className="col-span-2">
-            <Label>YouTube Stream URL (optional)</Label>
-            <Input value={youtubeStreamUrl} onChange={(e) => setYoutubeStreamUrl(e.target.value)} placeholder="https://youtube.com/embed/..." />
-          </div>
         </div>
         <div className="flex gap-2">
           <Button onClick={saveConfig} disabled={saving}>{saving ? "Saving..." : "Save Config"}</Button>
