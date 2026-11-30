@@ -1,4 +1,5 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { brand } from "@/lib/brand";
 
 const styles = StyleSheet.create({
   page: { padding: 24, fontSize: 9, fontFamily: "Helvetica", color: "#1a1a1a" },
@@ -72,7 +73,7 @@ export function ExportTablePDF({ columns, rows, title }: ExportTablePDFProps) {
             </View>
           ))}
         </View>
-        <Text style={styles.footer}>Pigeon Pulse Export</Text>
+        <Text style={styles.footer}>{brand.name} Export</Text>
       </Page>
     </Document>
   );

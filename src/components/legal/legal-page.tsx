@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
+import { brand } from "@/lib/brand";
 
-export const CONTACT_EMAIL = "jdsuperfarm@gmail.com";
-export const COMPANY = "Pigeon Pulse";
+export const CONTACT_EMAIL = brand.supportEmail;
+export const COMPANY = brand.legalEntity;
 
 /**
  * Plain, readable shell for the public legal pages.

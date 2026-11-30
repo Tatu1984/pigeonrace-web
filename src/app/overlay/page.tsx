@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { brand } from "@/lib/brand";
 
 /**
  * Landing page for the OBS overlay system.
@@ -44,7 +45,7 @@ function OverlayPicker() {
     >
       <div style={{ textAlign: "center" }}>
         <div style={{ fontSize: 11, letterSpacing: 3, opacity: 0.5, fontWeight: 600, marginBottom: 8 }}>
-          PIGEON PULSE
+          {brand.name.toUpperCase()}
         </div>
         <div style={{ fontSize: 28, fontWeight: 800 }}>OBS Overlay</div>
         <div style={{ fontSize: 13, opacity: 0.5, marginTop: 6 }}>

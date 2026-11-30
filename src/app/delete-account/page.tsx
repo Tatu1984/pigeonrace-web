@@ -1,29 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { COMPANY, LegalPage, Mail } from "@/components/legal/legal-page";
+import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Delete your account | Pigeon Pulse",
-  description: "How to delete your Pigeon Pulse account and the data linked to it.",
+  title: `Delete your account | ${brand.name}`,
+  description: `How to delete your ${brand.name} account and the data linked to it.`,
 };
 
 export default function DeleteAccountPage() {
   return (
-    <LegalPage title="Delete your Pigeon Pulse account" updated="November 13, 2026">
+    <LegalPage title={`Delete your ${brand.name} account`} updated="November 13, 2026">
       <p>
-        You can ask {COMPANY} to delete your Pigeon Pulse account and the personal data linked to
-        it at any time. This applies to accounts used in the Pigeon Pulse app on Android and iOS
-        and on the Pigeon Pulse website.
+        You can ask {COMPANY} to delete your {brand.name} account and the personal data linked to
+        it at any time. This applies to accounts used in the {brand.name} app on Android and iOS
+        and on the {brand.name} website.
       </p>
 
       <h2>How to request deletion</h2>
       <ol>
         <li>
-          Send an email to <Mail subject="Delete my Pigeon Pulse account" /> from the email
+          Send an email to <Mail subject={`Delete my ${brand.name} account`} /> from the email
           address registered on your account.
         </li>
         <li>
-          Use the subject <strong>&ldquo;Delete my Pigeon Pulse account&rdquo;</strong> and
+          Use the subject <strong>&ldquo;Delete my {brand.name} account&rdquo;</strong> and
           include your username.
         </li>
         <li>

@@ -370,7 +370,7 @@ export function AddEditBreederDialog({
                           <li>Identifies the breeder&apos;s physical loft during basketting (e.g. LB-SMITH-1)</li>
                           <li>Distinguishes breeders with the same last name</li>
                           <li>Used on basket labels and race sheets</li>
-                          <li>Common designations: AGN, AS, OLR club tags, or custom names</li>
+                          <li>Common designations: AS, OLR club tags, or custom names</li>
                           <li>Helpful when one person manages multiple lofts</li>
                         </ul>
                       </TooltipContent>
@@ -382,7 +382,7 @@ export function AddEditBreederDialog({
                     onChange={(e) =>
                       setFormData({ ...formData, loftName: e.target.value })
                     }
-                    placeholder="e.g. Smith Loft, AGN-42"
+                    placeholder="e.g. Smith Loft, ABC-42"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">

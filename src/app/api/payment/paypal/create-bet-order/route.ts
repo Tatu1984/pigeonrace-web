@@ -6,6 +6,7 @@ import { BET_HOLD_MS, expiredHold, releaseHolds } from "@/lib/bet-hold";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { brand } from "@/lib/brand";
 
 const schema = z.object({
   raceId: z.number().int().positive(),
@@ -138,7 +139,7 @@ export async function POST(request: Request) {
         },
       ],
       application_context: {
-        brand_name: "Pigeon Pulse",
+        brand_name: brand.name,
         landing_page: "NO_PREFERENCE",
         user_action: "PAY_NOW",
         return_url: `${process.env.NEXT_PUBLIC_API_URL}/api/payment/paypal/return`,

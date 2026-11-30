@@ -6,6 +6,7 @@ import { PaymentStatus } from "@/generated/prisma/enums";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { brand } from "@/lib/brand";
 
 const createBulkSchema = z.object({
   paymentIds: z.array(z.number()),
@@ -77,7 +78,7 @@ export async function POST(request: Request) {
         },
       ],
       application_context: {
-        brand_name: "Pigeon Pulse",
+        brand_name: brand.name,
         landing_page: "NO_PREFERENCE",
         user_action: "PAY_NOW",
         // Return to simple instruction page instead of trying to deep-link

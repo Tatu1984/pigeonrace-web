@@ -4,7 +4,7 @@
  * These are HayLoft's codes (stored procedure PAYMENT_CALC), because every
  * imported payment carries them and HayLoft's screens are what the books are
  * checked against. Codes 0–8 must never be reassigned. Codes from 9 up are
- * Pigeon Pulse additions for things HayLoft has no code for.
+ * PigeonRace additions for things HayLoft has no code for.
  *
  * Direction: HayLoft stores money going back to a breeder (refunds, payouts) as
  * a negative value, and money coming in as positive, so a registration's net is
@@ -22,10 +22,10 @@ export const PAYMENT_TYPE = {
   HOT_SPOT_REFUND: 6,
   TRANSFER_DUE: 7,
   WINNER_PAYOUT: 8,
-  /** Pigeon Pulse: money received that is none of the above. */
+  /** PigeonRace: money received that is none of the above. */
   OTHER: 9,
   /**
-   * Pigeon Pulse: one payment for a whole registration (fees and bet stakes
+   * PigeonRace: one payment for a whole registration (fees and bet stakes
    * together), as self-registration and PayPal checkout create it.
    */
   REGISTRATION: 10,

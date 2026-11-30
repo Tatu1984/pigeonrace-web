@@ -6,6 +6,7 @@ import { QueryProvider } from "@/components/query-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Header } from "@/components/header";
 import { SettingsProvider } from "@/lib/settings-context";
+import { brand } from "@/lib/brand";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Pigeon Pulse",
+  title: brand.name,
   description: "Race the birds",
 };
 

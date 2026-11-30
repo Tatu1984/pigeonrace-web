@@ -1,4 +1,4 @@
-# Pigeon Pulse
+# PigeonRace
 
 Pigeon racing management: admin + breeder web app and every API the mobile app (`agn-mobile`) calls. Next.js 16, Prisma 7, Postgres, better-auth.
 

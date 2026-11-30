@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { brand } from "@/lib/brand";
 
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q");
@@ -8,7 +9,7 @@ export async function GET(req: NextRequest) {
   const res = await fetch(url, {
     headers: {
       Accept: "application/json",
-      "User-Agent": "PigeonPulse/1.0 (pigeon racing management)",
+      "User-Agent": `${brand.name}/1.0 (pigeon racing management)`,
     },
     next: { revalidate: 60 },
   });

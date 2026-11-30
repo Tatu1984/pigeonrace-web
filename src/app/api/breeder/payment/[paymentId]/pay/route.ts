@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { PaymentStatus } from "@/generated/prisma/enums";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
+import { brand } from "@/lib/brand";
 
 /**
  * Create PayPal order for existing PENDING payment
@@ -69,7 +70,7 @@ export async function POST(
         },
       ],
       application_context: {
-        brand_name: "Pigeon Pulse",
+        brand_name: brand.name,
         landing_page: "NO_PREFERENCE",
         user_action: "PAY_NOW",
         return_url: `${process.env.NEXT_PUBLIC_API_URL}/payment/success`,

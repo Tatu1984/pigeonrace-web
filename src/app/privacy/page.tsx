@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { COMPANY, LegalPage, Mail } from "@/components/legal/legal-page";
+import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Pigeon Pulse",
-  description: "How Pigeon Pulse collects, uses and protects your data.",
+  title: `Privacy Policy | ${brand.name}`,
+  description: `How ${brand.name} collects, uses and protects your data.`,
 };
 
 export default function PrivacyPolicyPage() {
@@ -12,8 +13,8 @@ export default function PrivacyPolicyPage() {
     <LegalPage title="Privacy Policy" updated="November 13, 2026">
       <p>
         This policy explains what information {COMPANY} (&ldquo;we&rdquo;, &ldquo;us&rdquo;)
-        collects when you use the Pigeon Pulse mobile app for Android and iOS and the Pigeon
-        Pulse website (together, the &ldquo;Service&rdquo;), how we use it, who we share it
+        collects when you use the {brand.name} mobile app for Android and iOS and the {brand.name}
+        website (together, the &ldquo;Service&rdquo;), how we use it, who we share it
         with, and the choices you have. If you have a question, email us at <Mail />.
       </p>
 

@@ -101,7 +101,7 @@ export const createColumns = (
             <ul className="list-disc list-inside space-y-1 text-xs">
               <li>Identifies the breeder&apos;s physical loft during basketting</li>
               <li>Printed on basket labels (e.g. LB-SMITH-1)</li>
-              <li>Common designations: AGN, AS, OLR tags, or custom names</li>
+              <li>Common designations: AS, OLR tags, or custom names</li>
               <li>Useful when one person manages multiple lofts</li>
             </ul>
           </TooltipContent>

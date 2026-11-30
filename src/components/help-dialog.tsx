@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { sidebarHelp, tabHelp } from "@/lib/help-content";
+import { brand } from "@/lib/brand";
 
 // Feature guide opened from the sidebar "Help" entry. Read-only reference of
 // what every main section and event tab does.
@@ -24,7 +25,7 @@ export function HelpDialog({
         <DialogHeader>
           <DialogTitle>Help & Feature Guide</DialogTitle>
           <DialogDescription>
-            A quick tour of what each part of Pigeon Pulse does. Look for the
+            A quick tour of what each part of {brand.name} does. Look for the
             info icon next to titles for tips right where you work.
           </DialogDescription>
         </DialogHeader>

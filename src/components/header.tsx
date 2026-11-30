@@ -17,6 +17,7 @@ import { ModeToggle } from "@/components/mode-toggle";
 import { SettingsDialog } from "@/components/settings-dialog";
 import { useState } from "react";
 import { clearListCache } from "@/lib/list-cache";
+import { brand } from "@/lib/brand";
 
 export function Header() {
   const pathname = usePathname();
@@ -55,7 +56,7 @@ export function Header() {
         {/* Left side - Brand/Logo + Nav */}
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center space-x-2">
-            <span className="text-xl font-bold">agn</span>
+            <span className="text-xl font-bold">{brand.shortName}</span>
           </Link>
           {session?.user && (
             <nav className="hidden md:flex items-center gap-1">
