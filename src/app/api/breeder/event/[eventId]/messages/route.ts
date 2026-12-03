@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { resolveSeasonId, MESSAGE_ORDER } from "@/lib/event-messages";
 import { headers } from "next/headers";
+import { eventVisibilityFilter } from "@/lib/visibility";
 import { NextResponse } from "next/server";
 
 export async function GET(
@@ -16,8 +17,11 @@ export async function GET(
   }
 
   try {
+    // Public for public events; private events only for registered breeders and staff.
     const session = await auth.api.getSession({ headers: await headers() });
-    if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    const eventFilter = await eventVisibilityFilter(session?.user?.id, session?.user?.role);
+    const visible = await prisma.event.count({ where: { AND: [{ id: eventId }, eventFilter] } });
+    if (!visible) return NextResponse.json({ message: "Event not found" }, { status: 404 });
 
     const seasonId = await resolveSeasonId(request, eventId);
     if (seasonId instanceof NextResponse) return seasonId;

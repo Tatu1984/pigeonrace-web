@@ -51,6 +51,8 @@ interface NewsMessage {
   body: string;
   mediaUrls: string[];
   createdAt: string;
+  isPinned?: boolean;
+  author?: { name: string | null; lastName: string | null } | null;
   event: {
     id: number;
     name: string;

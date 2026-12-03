@@ -21,8 +21,7 @@ import {
   Users,
 } from "lucide-react"
 import { Suspense, useState } from "react"
-import { AdminEventNav } from "@/components/admin-event-nav"
-import { eventIdFromPath } from "@/lib/admin-event-sections"
+import { AdminEventsTree } from "@/components/admin-event-nav"
 import { SettingsDialog } from "@/components/settings-dialog"
 import { HelpDialog } from "@/components/help-dialog"
 import Link from "next/link"
@@ -198,31 +197,22 @@ export function AppSidebar({
           <SidebarGroupLabel>Manage</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {filteredMainMenu.map((item) => {
-                const isEvents = item.url === "/admin/events"
-                const insideEvent = isEvents && !!eventIdFromPath(pathname)
-                return (
+              {filteredMainMenu.map((item) =>
+                item.url === "/admin/events" ? (
+                  <Suspense key={item.title} fallback={null}>
+                    <AdminEventsTree title={item.title} />
+                  </Suspense>
+                ) : (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      asChild
-                      // Inside an event the event's own section is highlighted, not the Events list
-                      isActive={insideEvent ? false : isActive(item.url)}
-                      tooltip={item.title}
-                      className={insideEvent ? "text-sidebar-accent-foreground font-semibold" : undefined}
-                    >
+                    <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
                       <Link href={item.url}>
                         <item.icon />
                         <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
-                    {insideEvent && (
-                      <Suspense fallback={null}>
-                        <AdminEventNav />
-                      </Suspense>
-                    )}
                   </SidebarMenuItem>
                 )
-              })}
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

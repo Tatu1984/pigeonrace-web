@@ -1,13 +1,17 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { MESSAGE_ORDER } from "@/lib/event-messages";
+import { eventVisibilityFilter } from "@/lib/visibility";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
   try {
+    // Public: visitors see messages from public events; a breeder also sees private
+    // events they are registered in; staff see everything (same rule as event lists).
     const session = await auth.api.getSession({ headers: await headers() });
-    if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    const eventFilter = await eventVisibilityFilter(session?.user?.id, session?.user?.role);
+    const where = { season: { event: eventFilter } };
 
     const { searchParams } = new URL(request.url);
     const limitRaw = parseInt(searchParams.get("limit") ?? "10");
@@ -17,6 +21,7 @@ export async function GET(request: Request) {
 
     const [rows, total] = await Promise.all([
       prisma.eventMessage.findMany({
+        where,
         include: {
           season: {
             include: {
@@ -39,7 +44,7 @@ export async function GET(request: Request) {
         take: limit,
         skip: offset,
       }),
-      prisma.eventMessage.count(),
+      prisma.eventMessage.count({ where }),
     ]);
 
     // Flatten season.event → event for home/news UI (expects m.event.id)
