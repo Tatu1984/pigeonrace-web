@@ -6,5 +6,5 @@ export const brand = {
   supportEmail: process.env.NEXT_PUBLIC_BRAND_SUPPORT_EMAIL ?? "",
   fromEmail: process.env.NEXT_PUBLIC_BRAND_FROM_EMAIL ?? "",
   legalEntity: process.env.NEXT_PUBLIC_BRAND_LEGAL_ENTITY ?? "Infinititech Partners",
-  primaryColor: process.env.NEXT_PUBLIC_BRAND_PRIMARY_COLOR ?? "#6366f1",
+  primaryColor: process.env.NEXT_PUBLIC_BRAND_PRIMARY_COLOR ?? "#2457f5",
 };

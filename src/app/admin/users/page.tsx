@@ -40,7 +40,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Download, Plus, Trash2, Columns2, Columns3 } from "lucide-react";
+import { Download, Plus, Trash2, Columns2, Columns3, SlidersHorizontal, X } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { RowSelectionState } from "@tanstack/react-table";
 import type { Event, User, UserRole, UserStatus } from "@/lib/types";
 import { getCountryName } from "@/lib/flag-constants";
@@ -299,6 +305,23 @@ export default function UsersPage() {
     );
   }
 
+  const activeFilterCount = [
+    statusFilter !== "all",
+    roleFilter !== "all",
+    eventFilter !== "all",
+    countryFilter !== "all",
+    !!cityFilter,
+    !!loftFilter,
+  ].filter(Boolean).length;
+  const clearFilters = () => {
+    setStatusFilter("all");
+    setRoleFilter("all");
+    setEventFilter("all");
+    setCountryFilter("all");
+    setCityFilter("");
+    setLoftFilter("");
+  };
+
   if (isError) {
     return (
       <div className="p-8">
@@ -308,118 +331,23 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="p-8 w-full min-w-0 mx-auto">
-      {/* Registrations + filters stick together so filters stay reachable while scrolling */}
-      <div className="sticky top-0 z-20 mb-4 bg-background pb-4">
-        <div className="mb-6">
-          <ApprovalQueue isSuperAdmin={isSuperAdmin} />
+    <div className="w-full min-w-0 space-y-4">
+      {/* Title + actions */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Breeders</h1>
+          <p className="text-sm text-muted-foreground">
+            <span className="font-semibold text-foreground tabular">{filteredUsers.length}</span>
+            {filteredUsers.length !== users.length && <> of {users.length}</>} accounts
+          </p>
         </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-4 min-w-0">
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <Select
-            value={statusFilter}
-            onValueChange={setStatusFilter}
-          >
-            <SelectTrigger className="w-45">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="ACTIVE">Active</SelectItem>
-              <SelectItem value="INACTIVE">Inactive</SelectItem>
-              <SelectItem value="PROSPECT">Prospect</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={roleFilter}
-            onValueChange={setRoleFilter}
-          >
-            <SelectTrigger className="w-45">
-              <SelectValue placeholder="Filter by role" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Roles</SelectItem>
-              <SelectItem value="BREEDER">Breeder</SelectItem>
-              <SelectItem value="ADMIN">Admin</SelectItem>
-              <SelectItem value="SUPERADMIN">Super Admin</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={eventFilter}
-            onValueChange={setEventFilter}
-          >
-            <SelectTrigger className="w-60">
-              <SelectValue placeholder="Filter by event" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Events</SelectItem>
-              {events.map((event) => (
-                <SelectItem key={event.id} value={String(event.id)}>
-                  {event.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={countryFilter} onValueChange={setCountryFilter}>
-            <SelectTrigger className="w-45">
-              <SelectValue placeholder="Filter by country" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Countries</SelectItem>
-              {uniqueCountries.map((c) => (
-                <SelectItem key={c} value={c}>{getCountryName(c)}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Input
-            placeholder="City…"
-            value={cityFilter}
-            onChange={(e) => setCityFilter(e.target.value)}
-            className="w-36"
-          />
-
-          <Input
-            placeholder="Loft…"
-            value={loftFilter}
-            onChange={(e) => setLoftFilter(e.target.value)}
-            className="w-36"
-          />
-        </div>
-
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              const params = new URLSearchParams();
-              params.set("format", "csv");
-              if (statusFilter !== "all") params.set("status", statusFilter);
-              if (eventFilter !== "all") params.set("eventId", eventFilter);
-              window.open(`/api/admin/users/export?${params}`);
-            }}
-          >
-            <Download className="h-4 w-4 mr-1" />
-            CSV
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              const params = new URLSearchParams();
-              params.set("format", "xlsx");
-              if (statusFilter !== "all") params.set("status", statusFilter);
-              if (eventFilter !== "all") params.set("eventId", eventFilter);
-              window.open(`/api/admin/users/export?${params}`);
-            }}
-          >
-            <Download className="h-4 w-4 mr-1" />
-            Excel
-          </Button>
+          {selectedUsers.length > 0 && (
+            <Button variant="destructive" size="sm" onClick={handleBulkDelete} disabled={deleteMutation.isPending}>
+              <Trash2 className="h-4 w-4" />
+              Delete ({selectedUsers.length})
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -427,27 +355,108 @@ export default function UsersPage() {
             title={splitName ? "Combine name columns" : "Split name columns"}
           >
             {splitName ? <Columns2 className="h-4 w-4" /> : <Columns3 className="h-4 w-4" />}
-            <span className="ml-2">{splitName ? "Combine" : "Split"} Name</span>
+            {splitName ? "Combine" : "Split"} name
           </Button>
-          {selectedUsers.length > 0 && (
-            <Button
-              variant="destructive"
-              onClick={handleBulkDelete}
-              disabled={deleteMutation.isPending}
-            >
-              <Trash2 className="mr-2 h-4 w-4" />
-              Delete ({selectedUsers.length})
-            </Button>
-          )}
-          <Button onClick={() => {
-            setEditingUser(null);
-            setIsOpen(true);
-          }}>
-            <Plus className="mr-2 h-4 w-4" />
-            Add Breeder
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Download className="h-4 w-4" />
+                Export
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {(["csv", "xlsx"] as const).map((format) => (
+                <DropdownMenuItem
+                  key={format}
+                  className="cursor-pointer"
+                  onClick={() => {
+                    const params = new URLSearchParams();
+                    params.set("format", format);
+                    if (statusFilter !== "all") params.set("status", statusFilter);
+                    if (eventFilter !== "all") params.set("eventId", eventFilter);
+                    window.open(`/api/admin/users/export?${params}`);
+                  }}
+                >
+                  {format === "csv" ? "CSV file" : "Excel file"}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button
+            size="sm"
+            onClick={() => {
+              setEditingUser(null);
+              setIsOpen(true);
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            Add breeder
           </Button>
         </div>
       </div>
+
+      {/* Registrations awaiting approval (collapses itself when nobody is waiting) */}
+      <ApprovalQueue isSuperAdmin={isSuperAdmin} />
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-2.5 shadow-sm">
+        <span className="flex items-center gap-1.5 px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <SlidersHorizontal className="h-3.5 w-3.5" /> Filters
+        </span>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger size="sm" className="w-36">
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            <SelectItem value="ACTIVE">Active</SelectItem>
+            <SelectItem value="INACTIVE">Inactive</SelectItem>
+            <SelectItem value="PROSPECT">Prospect</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={roleFilter} onValueChange={setRoleFilter}>
+          <SelectTrigger size="sm" className="w-36">
+            <SelectValue placeholder="Role" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All roles</SelectItem>
+            <SelectItem value="BREEDER">Breeder</SelectItem>
+            <SelectItem value="ADMIN">Admin</SelectItem>
+            <SelectItem value="SUPERADMIN">Super Admin</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={eventFilter} onValueChange={setEventFilter}>
+          <SelectTrigger size="sm" className="w-52">
+            <SelectValue placeholder="Event" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All events</SelectItem>
+            {events.map((event) => (
+              <SelectItem key={event.id} value={String(event.id)}>
+                {event.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={countryFilter} onValueChange={setCountryFilter}>
+          <SelectTrigger size="sm" className="w-40">
+            <SelectValue placeholder="Country" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All countries</SelectItem>
+            {uniqueCountries.map((c) => (
+              <SelectItem key={c} value={c}>{getCountryName(c)}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Input placeholder="City…" value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} className="h-8 w-32" />
+        <Input placeholder="Loft…" value={loftFilter} onChange={(e) => setLoftFilter(e.target.value)} className="h-8 w-32" />
+        {activeFilterCount > 0 && (
+          <Button variant="ghost" size="sm" className="ml-auto text-muted-foreground" onClick={clearFilters}>
+            <X className="h-4 w-4" />
+            Clear {activeFilterCount}
+          </Button>
+        )}
       </div>
 
       <DataTable

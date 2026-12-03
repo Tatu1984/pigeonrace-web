@@ -2,9 +2,9 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { ModeToggle } from "@/components/mode-toggle";
+import { AdminTopbar } from "@/components/admin-topbar";
 
 export default async function AdminLayout({
   children,
@@ -20,7 +20,9 @@ export default async function AdminLayout({
   }
 
   const cookieStore = await cookies();
-  const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
+  // Expanded unless the admin has collapsed it before (the nested event menu lives in the sidebar).
+  const sidebarCookie = cookieStore.get("sidebar_state")?.value;
+  const defaultOpen = sidebarCookie === undefined ? true : sidebarCookie === "true";
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
@@ -31,12 +33,8 @@ export default async function AdminLayout({
         userImage={session.user.image || undefined}
       />
       <SidebarInset className="h-svh overflow-hidden">
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger className="-ml-1" />
-          <div className="flex-1" />
-          <ModeToggle />
-        </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 pt-0 overflow-auto">
+        <AdminTopbar />
+        <main className="flex flex-1 flex-col gap-4 overflow-auto bg-muted/30 p-4 sm:p-6 [&>div:first-child]:p-0 [&>div:first-child]:sm:p-2">
           {children}
         </main>
       </SidebarInset>

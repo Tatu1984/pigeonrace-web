@@ -3,11 +3,10 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Newspaper, Pin } from "lucide-react";
+import { Newspaper, Pin } from "lucide-react";
 import { useListBreederMessages } from "@/lib/api/event-messages";
 import { plainSnippet } from "@/lib/text";
 
@@ -29,7 +28,6 @@ interface NewsMessage {
 }
 
 export default function NewsPage() {
-  const router = useRouter();
   const [limit, setLimit] = useState(20);
   const { data, isPending, error } = useListBreederMessages({ limit, offset: 0 });
 
@@ -39,17 +37,16 @@ export default function NewsPage() {
   const total: number = data?.total ?? 0;
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div>
-        <Button variant="ghost" onClick={() => router.push("/")} className="mb-4">
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Home
-        </Button>
-        <div className="flex items-center gap-2">
-          <Newspaper className="h-5 w-5" />
-          <h1 className="text-2xl font-bold">News & Updates</h1>
+    <div className="container mx-auto space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+      <div className="space-y-1.5">
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+          <Newspaper className="h-3.5 w-3.5" /> From the organisers
+        </p>
+        <h1 className="flex items-center gap-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+          News & updates
           {!isPending && <Badge variant="secondary" className="text-xs">{total}</Badge>}
-        </div>
+        </h1>
+        <p className="text-muted-foreground">Announcements, results notes and race-day updates from every event.</p>
       </div>
 
       {(error as Error)?.cause === 401 ? (

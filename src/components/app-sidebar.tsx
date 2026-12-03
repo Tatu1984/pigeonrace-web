@@ -20,11 +20,15 @@ import {
   User2,
   Users,
 } from "lucide-react"
-import { useState } from "react"
+import { Suspense, useState } from "react"
+import { AdminEventNav } from "@/components/admin-event-nav"
+import { eventIdFromPath } from "@/lib/admin-event-sections"
 import { SettingsDialog } from "@/components/settings-dialog"
 import { HelpDialog } from "@/components/help-dialog"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { BrandMark } from "@/components/brand-logo"
+import { brand } from "@/lib/brand"
 
 import {
   Sidebar,
@@ -33,6 +37,7 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -141,6 +146,8 @@ export function AppSidebar({
   ...props
 }: AppSidebarProps) {
   const router = useRouter()
+  const pathname = usePathname()
+  const isActive = (url: string) => pathname === url || pathname?.startsWith(url + "/")
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   // Menus are filtered by permission as well as role, so an admin who has had a
@@ -170,22 +177,52 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="icon" {...props}>
+      <SidebarHeader className="border-b border-sidebar-border">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
+              <Link href="/admin">
+                <BrandMark className="size-8 rounded-lg" />
+                <div className="grid flex-1 text-left leading-tight">
+                  <span className="truncate font-display text-base font-bold text-sidebar-accent-foreground">{brand.shortName}</span>
+                  <span className="truncate text-[11px] font-medium uppercase tracking-wider text-sidebar-foreground/60">Admin console</span>
+                </div>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
       <SidebarContent>
         {/* Main Menu Section */}
         <SidebarGroup>
-          <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
+          <SidebarGroupLabel>Manage</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {filteredMainMenu.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <Link href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {filteredMainMenu.map((item) => {
+                const isEvents = item.url === "/admin/events"
+                const insideEvent = isEvents && !!eventIdFromPath(pathname)
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      // Inside an event the event's own section is highlighted, not the Events list
+                      isActive={insideEvent ? false : isActive(item.url)}
+                      tooltip={item.title}
+                      className={insideEvent ? "text-sidebar-accent-foreground font-semibold" : undefined}
+                    >
+                      <Link href={item.url}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                    {insideEvent && (
+                      <Suspense fallback={null}>
+                        <AdminEventNav />
+                      </Suspense>
+                    )}
+                  </SidebarMenuItem>
+                )
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -220,9 +257,17 @@ export function AppSidebar({
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setHelpOpen(true)}>
+                <SidebarMenuButton onClick={() => setHelpOpen(true)} tooltip="Help & guide">
                   <HelpCircle />
-                  <span>Help & Guide</span>
+                  <span>Help & guide</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="View public site">
+                  <Link href="/">
+                    <Home />
+                    <span>View public site</span>
+                  </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>

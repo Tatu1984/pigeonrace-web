@@ -1,7 +1,7 @@
 "use client";
 
 import { use, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { useListEvents } from "@/lib/api/events";
@@ -19,6 +19,9 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import { ArrowLeft, HelpCircle } from "lucide-react";
+import { useSidebar } from "@/components/ui/sidebar";
+import { EVENT_SECTIONS, isEventTab } from "@/lib/admin-event-sections";
+import { EventAvatar } from "@/components/event-card";
 import { GuidedTour } from "@/components/guided-tour";
 import { tabHelp } from "@/lib/help-content";
 import type { BettingScheme, Event, FeeScheme, PrizeScheme } from "@/lib/types";
@@ -58,7 +61,12 @@ export default function EventDetailsPage({ params }: { params: Promise<{ eventId
   const { data: prizeSchemesData } = useListPrizeSchemes({});
   const { data: bettingSchemesData } = useListBettingSchemes({});
 
-  const [activeTab, setActiveTab] = useState("details");
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const activeTab = isEventTab(tabParam) ? tabParam : "details";
+  const { state: sidebarState, isMobile } = useSidebar();
+  // When the sidebar is expanded its nested event menu is the navigation; otherwise show a compact row here.
+  const showInlineNav = isMobile || sidebarState === "collapsed";
   const [tourOpen, setTourOpen] = useState(false);
 
 
@@ -72,6 +80,13 @@ export default function EventDetailsPage({ params }: { params: Promise<{ eventId
 
   const tabAllowed = (permission: string) => permissionsLoading || can(permission);
   const [visitedTabs, setVisitedTabs] = useState<Set<string>>(new Set(["details"]));
+  // Lazy-mount: a tab's content loads the first time it is opened (via sidebar, inline nav or tour).
+  if (!visitedTabs.has(activeTab)) setVisitedTabs((prev) => new Set(prev).add(activeTab));
+  const setActiveTab = (tab: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", tab);
+    router.replace(`?${params.toString()}`, { scroll: false });
+  };
   const event: Event | undefined = eventData?.event;
   const feeSchemes: FeeScheme[] = feeSchemesData?.feeSchemes || [];
   const prizeSchemes: PrizeScheme[] = prizeSchemesData?.prizeSchemes || [];
@@ -104,21 +119,26 @@ export default function EventDetailsPage({ params }: { params: Promise<{ eventId
     )
   }
 
+  const helpFor = (v: string) => (tabHelp as Record<string, { blurb: string } | undefined>)[v]?.blurb;
+
   return (
     <SeasonProvider eventId={eventId}>
-    <div className="p-8 w-full mx-auto">
-      <div className="mb-6 flex items-center justify-between">
-        <Button
-          variant="ghost"
-          onClick={() => router.push("/admin/events")}
-          className="mb-4"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Events
-        </Button>
-        <div className="flex items-center gap-2">
+    <div className="w-full space-y-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => router.push("/admin/events")} aria-label="Back to events">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <EventAvatar event={event} className="size-12" />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Event</p>
+            <h1 className="truncate font-display text-2xl font-bold tracking-tight">{event.name}</h1>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setTourOpen(true)}>
-            <HelpCircle className="h-4 w-4 mr-2" />
+            <HelpCircle className="h-4 w-4" />
             Take a tour
           </Button>
           <SeasonSelector eventId={eventId} isSuperAdmin={isSuperAdmin} />
@@ -127,34 +147,30 @@ export default function EventDetailsPage({ params }: { params: Promise<{ eventId
 
       {tourOpen && (
         <GuidedTour
-          onGoToTab={(tab) => {
-            setActiveTab(tab);
-            setVisitedTabs((prev) => new Set(prev).add(tab));
-          }}
+          onGoToTab={(tab) => setActiveTab(tab)}
           onClose={() => setTourOpen(false)}
         />
       )}
 
-      <Tabs value={activeTab} onValueChange={(val) => { setActiveTab(val); setVisitedTabs(prev => new Set(prev).add(val)); }} className="w-full">
-        <TabsList className="grid w-full grid-cols-17">
-          {tabAllowed("events.view") && <TabsTrigger value="details" data-tour="details" title={tabHelp.details.blurb}>Details</TabsTrigger>}
-          {tabAllowed("breeders.view") && <TabsTrigger value="breeders" data-tour="breeders" title={tabHelp.breeders.blurb}>Breeders</TabsTrigger>}
-          {tabAllowed("birds.view") && <TabsTrigger value="birds" data-tour="birds" title={tabHelp.birds.blurb}>Birds</TabsTrigger>}
-          {tabAllowed("groups.view") && <TabsTrigger value="groups" data-tour="groups" title={tabHelp.groups.blurb}>Groups</TabsTrigger>}
-          {tabAllowed("baskets.view") && <TabsTrigger value="baskets" data-tour="baskets" title={tabHelp.baskets.blurb}>Baskets</TabsTrigger>}
-          {tabAllowed("races.view") && <TabsTrigger value="races" data-tour="races" title={tabHelp.races.blurb}>Races</TabsTrigger>}
-          {tabAllowed("betting.view") && <TabsTrigger value="betting" data-tour="betting" title={tabHelp.betting.blurb}>Betting</TabsTrigger>}
-          {tabAllowed("races.view") && <TabsTrigger value="result" data-tour="result" title={tabHelp.result.blurb}>Result</TabsTrigger>}
-          {tabAllowed("stations.view") && <TabsTrigger value="stations" data-tour="stations" title={tabHelp.stations.blurb}>Stations</TabsTrigger>}
-          {tabAllowed("messages.view") && <TabsTrigger value="messages" data-tour="messages" title={tabHelp.messages.blurb}>Messages</TabsTrigger>}
-          {tabAllowed("birds.view") && <TabsTrigger value="history" data-tour="history" title={tabHelp.history.blurb}>History</TabsTrigger>}
-          {tabAllowed("payments.view") && <TabsTrigger value="defaulters" data-tour="defaulters" title={tabHelp.defaulters.blurb}>Defaulters</TabsTrigger>}
-          {tabAllowed("store.view") && <TabsTrigger value="store" data-tour="store" title={tabHelp.store.blurb}>Store</TabsTrigger>}
-          {tabAllowed("races.view") && <TabsTrigger value="averages" data-tour="averages" title={tabHelp.averages.blurb}>Averages</TabsTrigger>}
-          {tabAllowed("classes.view") && <TabsTrigger value="classes" data-tour="classes" title={tabHelp.classes.blurb}>Classes</TabsTrigger>}
-          {tabAllowed("content.view") && <TabsTrigger value="content" data-tour="content" title={tabHelp.content.blurb}>Rules</TabsTrigger>}
-          {tabAllowed("accounting.view") && <TabsTrigger value="accounting" data-tour="accounting" title={tabHelp.accounting.blurb}>Accounting</TabsTrigger>}
-        </TabsList>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full gap-4">
+        {showInlineNav && (
+          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl bg-card p-1.5 shadow-sm scrollbar-none">
+            {EVENT_SECTIONS.filter((t) => tabAllowed(t.permission)).map((t) => (
+              <TabsTrigger
+                key={t.value}
+                value={t.value}
+                data-tour={t.value}
+                title={helpFor(t.value)}
+                className="h-9 flex-none gap-2 px-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              >
+                <t.icon className="h-4 w-4" />
+                {t.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        )}
+
+        <div className="min-w-0 [&>[role=tabpanel]]:mt-0">
 
         <TabsContent value="details" className="mt-6">
           <DetailsTab
@@ -242,6 +258,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ eventId
         <TabsContent value="accounting" className="mt-6">
           {visitedTabs.has("accounting") && <AccountingTab eventId={eventId} />}
         </TabsContent>
+        </div>
       </Tabs>
     </div>
     </SeasonProvider>

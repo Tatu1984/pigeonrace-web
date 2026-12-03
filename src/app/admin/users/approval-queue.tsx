@@ -68,7 +68,9 @@ export function ApprovalQueue({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   const [declining, setDeclining] = useState<QueueUser | null>(null);
   const [note, setNote] = useState("");
   const [working, setWorking] = useState<string | null>(null);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
+  // Open automatically when people are waiting; once the admin toggles it, respect their choice.
+  const userToggled = useRef(false);
 
   // Only the latest request may write state; a slow reply for a tab the
   // admin already left would otherwise replace the current list.
@@ -88,6 +90,7 @@ export function ApprovalQueue({ isSuperAdmin }: { isSuperAdmin: boolean }) {
       if (req !== latest.current) return;
       setUsers(data.users ?? []);
       setCounts(data.counts ?? {});
+      if (!userToggled.current) setOpen((data.counts?.PENDING ?? 0) > 0);
     } finally {
       if (req === latest.current) setLoading(false);
     }
@@ -130,14 +133,14 @@ export function ApprovalQueue({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   });
 
   return (
-    <Card>
-      <CardHeader className={open ? "pb-3" : undefined}>
+    <Card className="gap-0 py-0">
+      <CardHeader className="px-4 py-3">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
-          <CardTitle className="text-base flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 font-sans text-sm font-semibold">
             <ShieldQuestion className="h-4 w-4" />
             Registrations
             {(counts.PENDING ?? 0) > 0 && (
-              <Badge className="ml-1">{counts.PENDING} waiting</Badge>
+              <Badge variant="warning" className="ml-1">{counts.PENDING} waiting</Badge>
             )}
           </CardTitle>
           <div className="flex flex-wrap gap-1.5">
@@ -160,13 +163,16 @@ export function ApprovalQueue({ isSuperAdmin }: { isSuperAdmin: boolean }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, email or loft"
-            className="h-8 w-56 text-xs ml-auto"
+            className="ml-auto h-8 w-56 text-xs"
           />
           <Button
             size="sm"
             variant="ghost"
             className="h-7 w-7 p-0"
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              userToggled.current = true;
+              setOpen(!open);
+            }}
             aria-expanded={open}
             aria-label={open ? "Collapse registrations" : "Expand registrations"}
           >
@@ -177,7 +183,7 @@ export function ApprovalQueue({ isSuperAdmin }: { isSuperAdmin: boolean }) {
 
       {open && (
       // ponytail: capped height so the sticky card never covers the table; collapse hides it fully
-      <CardContent className="max-h-[30vh] overflow-y-auto">
+      <CardContent className="max-h-56 overflow-y-auto border-t px-4 py-3">
         {loading ? (
           <div className="space-y-2">
             <Skeleton className="h-16 w-full" />
@@ -190,15 +196,15 @@ export function ApprovalQueue({ isSuperAdmin }: { isSuperAdmin: boolean }) {
               : "No accounts match."}
           </p>
         ) : (
-          <div className="space-y-2">
+          <div className="divide-y rounded-lg border">
             {visible.map((u) => (
               <div
                 key={u.id}
-                className="flex flex-wrap items-start justify-between gap-3 rounded-md border px-3 py-2.5"
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 hover:bg-muted/40"
               >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{fullName(u)}</span>
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium">{fullName(u)}</span>
                     <Badge
                       variant={
                         u.approvalStatus === "APPROVED"
@@ -217,14 +223,14 @@ export function ApprovalQueue({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                       </Badge>
                     )}
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5 space-x-2">
+                  <div className="min-w-0 truncate text-xs text-muted-foreground space-x-2">
                     <a href={`mailto:${u.email}`} className="text-primary hover:underline">{u.email}</a>
                     {u.loftName && <span>· {u.loftName}</span>}
                     {place(u) && <span>· {place(u)}</span>}
                     {u.phoneNumber && <span>· {u.phoneNumber}</span>}
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">
-                    Signed up {new Date(u.createdAt).toLocaleDateString()}
+                  <div className="text-xs text-muted-foreground">
+                    · Signed up {new Date(u.createdAt).toLocaleDateString()}
                     {u.approvalNote ? ` · ${u.approvalNote}` : ""}
                   </div>
                 </div>

@@ -16,6 +16,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import Link from "next/link";
+import { AuthShell } from "@/components/auth-shell";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 
@@ -104,14 +105,7 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center py-12">
-      <div className="w-full max-w-md space-y-8 rounded-lg border p-8">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold">Create an Account</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Fill in the details below to get started
-          </p>
-        </div>
+    <AuthShell title="Create your account" description="Free to join. Register birds, enter events and follow races live.">
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
@@ -271,7 +265,7 @@ export default function SignupPage() {
             )}
           />
 
-          <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+          <Button type="submit" size="lg" className="w-full" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -288,11 +282,10 @@ export default function SignupPage() {
               href="/login"
               className="font-medium text-primary hover:underline"
             >
-              Login
+              Sign in
             </Link>
           </div>
         </form>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

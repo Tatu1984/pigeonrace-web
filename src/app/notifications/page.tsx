@@ -108,12 +108,16 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="container mx-auto p-6 max-w-3xl">
-      <div className="flex items-center justify-between gap-3 mb-6">
-        <div className="flex items-center gap-3">
-          <Bell className="h-6 w-6" />
-          <h1 className="text-2xl font-bold">Notifications</h1>
-          {unreadCount > 0 && <Badge>{unreadCount} unread</Badge>}
+    <div className="container mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+            <Bell className="h-3.5 w-3.5" /> Inbox
+          </p>
+          <h1 className="flex items-center gap-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            Notifications
+            {unreadCount > 0 && <Badge variant="soft" className="text-xs">{unreadCount} unread</Badge>}
+          </h1>
         </div>
         {unreadCount > 0 && (
           <Button variant="outline" size="sm" onClick={markAllRead} disabled={marking}>

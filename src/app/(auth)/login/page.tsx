@@ -18,6 +18,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import Link from "next/link"
+import { AuthShell } from "@/components/auth-shell"
 
 const loginSchema = z.object({
   username: z
@@ -59,14 +60,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="w-full max-w-md space-y-8 rounded-lg border p-8">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold">Login</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Enter your credentials to access your account
-          </p>
-        </div>
+    <AuthShell title="Welcome back" description="Sign in to follow your birds, enter races and manage payments.">
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <Controller
@@ -123,14 +117,14 @@ export default function LoginPage() {
           />
 
           <div className="flex items-center justify-between">
-            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+            <Button type="submit" size="lg" className="w-full" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Logging in...
                 </>
               ) : (
-                "Login"
+                "Sign in"
               )}
             </Button>
           </div>
@@ -138,11 +132,10 @@ export default function LoginPage() {
           <div className="text-center text-sm">
             Don&apos;t have an account?{" "}
             <Link href="/signup" className="font-medium text-primary hover:underline">
-              Sign up
+              Create one free
             </Link>
           </div>
         </form>
-      </div>
-    </div>
+    </AuthShell>
   )
 }

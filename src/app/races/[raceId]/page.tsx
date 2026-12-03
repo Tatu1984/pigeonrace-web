@@ -24,6 +24,7 @@ import { RaceWindButton } from "@/components/map/race-wind-dialog";
 import Image from "next/image";
 import { cToF } from "@/lib/temperature";
 import { AverageSection } from "@/components/average-section";
+import { RaceRouteCard } from "@/components/race-route-card";
 
 // Own component so the 1s tick re-renders only this span, not the whole results page.
 function ElapsedTimer({ startTime }: { startTime: string | null | undefined }) {
@@ -271,196 +272,199 @@ export default function PublicRacePage() {
   // Partial release: transport not yet fully arrived at loft
   const isPartialRelease = race.transportStatus != null && race.transportStatus !== "ARRIVED" && isLive;
 
+  const homePct = released > 0 ? (returned / released) * 100 : 0;
+  const velocityText =
+    raceVelocity != null ? (velocityUnit === "MPM" ? (raceVelocity * 0.9144).toFixed(2) : raceVelocity.toFixed(2)) : "–";
+
   return (
-    <div className="container mx-auto p-4 md:p-6 space-y-4">
+    <div className="container mx-auto space-y-6 px-4 py-6 sm:px-6 md:py-8">
       {/* Back: history if came from in-app (races list, calendar, bird...), else event page / races list */}
-      <Button
-        variant="ghost"
-        size="sm"
+      <button
+        className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         onClick={() =>
           window.history.length > 1
             ? router.back()
             : router.push(race.eventId ? `/events/${race.eventId}` : "/races")
         }
       >
-        <ArrowLeft className="h-4 w-4 mr-1" /> Back
-      </Button>
-      {/* Race Header */}
-      <Card className="overflow-hidden">
-        <CardContent className="p-4 md:p-5">
-          <div className="flex items-start gap-4">
-            {/* Event Logo */}
-            <div className="shrink-0">
-              <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-muted flex items-center justify-center overflow-hidden shadow-lg border-4 border-background">
+        <ArrowLeft className="h-4 w-4" /> Back
+      </button>
+
+      {/* Race scoreboard */}
+      <section className="surface-ink relative overflow-hidden rounded-3xl shadow-xl">
+        <div className="bg-grid absolute inset-0 opacity-25" />
+        <div className="relative p-5 sm:p-7">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex items-start gap-4 sm:gap-5">
+              <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl border-2 border-white/15 bg-white shadow-lg sm:size-20">
                 {race.event?.logoImage ? (
-                  <Image
-                    src={race.event.logoImage}
-                    alt={race.event.name ?? "Event"}
-                    width={96}
-                    height={96}
-                    className="object-cover w-full h-full"
-                  />
+                  <Image src={race.event.logoImage} alt={race.event.name ?? "Event"} fill sizes="80px" className="object-contain p-1" />
                 ) : (
-                  <span className="text-xl md:text-2xl font-bold text-muted-foreground">
-                    {(race.event?.name ?? race.description ?? "").substring(0, 3).toUpperCase()}
-                  </span>
+                  <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary to-[color-mix(in_oklab,var(--brand-primary)_55%,black)]">
+                    <span className="font-display text-xl font-bold text-white">
+                      {(race.event?.name ?? race.description ?? "").substring(0, 2).toUpperCase()}
+                    </span>
+                  </div>
                 )}
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  {isLive && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-live px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+                      <span className="size-1.5 animate-pulse rounded-full bg-white" /> Live
+                    </span>
+                  )}
+                  {race.status === "REGISTERING" && (
+                    <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Registering</span>
+                  )}
+                  {race.status === "ENDED" && (
+                    <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80">
+                      Completed {completedTime ?? ""}
+                    </span>
+                  )}
+                  {race.raceType?.name && (
+                    <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80">
+                      {raceTypeLabel(race.raceType.name)}
+                    </span>
+                  )}
+                  {isPartialRelease && (
+                    <span className="rounded-full bg-violet-400/20 px-2.5 py-1 text-[11px] font-semibold text-violet-200">Partial release</span>
+                  )}
+                </div>
+                <h1 className="mt-2 font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                  {race.event?.name || race.description}
+                </h1>
+                {race.description && <p className="mt-1 text-white/70">{race.description}</p>}
+                <button
+                  className="mt-2 inline-flex items-center gap-1.5 text-sm text-white/70 hover:text-white"
+                  onClick={() => race.location && window.open(`https://maps.google.com/?q=${encodeURIComponent(race.location)}`, "_blank")}
+                >
+                  <MapPin className="h-4 w-4" />
+                  Release station: <span className="font-semibold text-white underline-offset-4 hover:underline">{race.location || "–"}</span>
+                </button>
               </div>
             </div>
 
-            {/* Main info */}
-            <div className="flex-1 min-w-0">
-              {/* Title row */}
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h1 className="text-xl md:text-2xl font-bold text-foreground leading-tight">
-                    {race.event?.name || race.description}
-                  </h1>
-                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                    <span className="text-sm text-muted-foreground">{race.description}</span>
-                    {race.raceType?.name && (
-                      <Badge variant="outline" className="text-xs px-1.5 py-0">
-                        {raceTypeLabel(race.raceType.name)}
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <span className="text-sm text-muted-foreground">Release Station:</span>
-                    <button
-                      className="text-sm font-semibold text-blue-600 hover:underline flex items-center gap-1"
-                      onClick={() => race.location && window.open(`https://maps.google.com/?q=${encodeURIComponent(race.location)}`, "_blank")}
-                    >
-                      {race.location || "-"}
-                      {race.location && <MapPin className="h-3 w-3" />}
-                    </button>
-                  </div>
-                </div>
-                {/* Elapsed timer / status — top right */}
-                <div className="shrink-0 flex flex-col items-end gap-1.5">
-                  {isLive && (
-                    <div className="flex items-center gap-1.5 bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-700 rounded-full px-3 py-1">
-                      <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                      <span className="text-sm font-semibold text-red-600 dark:text-red-400">Live</span>
-                      <span className="text-sm font-mono font-semibold text-red-600 dark:text-red-400"><ElapsedTimer startTime={race.startTime} /></span>
-                    </div>
-                  )}
-                  {race.status === "REGISTERING" && (
-                    <Badge variant="default" className="bg-blue-600">Registering</Badge>
-                  )}
-                  {race.status === "ENDED" && (
-                    <Badge variant="outline" className="text-sm gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-gray-500" />
-                      Completed {completedTime ?? ""}
-                    </Badge>
-                  )}
-                </div>
-              </div>
+            {/* Clock */}
+            <div className="shrink-0 rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-4 text-left backdrop-blur lg:text-right">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                {isLive ? "Race clock" : "Released"}
+              </p>
+              <p className="mt-1 font-mono text-3xl font-bold tabular sm:text-4xl">
+                {isLive ? <ElapsedTimer startTime={race.startTime} /> : formatDateTime(race.startTime)}
+              </p>
+            </div>
+          </div>
 
-              {/* Info row: weather + date + distance + velocity */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
-                {/* Weather */}
-                <div className="border border-border rounded-lg p-2 text-xs space-y-1.5 bg-card text-card-foreground col-span-2 md:col-span-1">
-                  <div className="flex items-center gap-1.5">
-                    <Building className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground font-medium w-12 shrink-0">Release</span>
-                    <Cloud className="h-3 w-3 text-blue-500 shrink-0" />
-                    <span>{race.weather || "-"}</span>
-                    <Thermometer className="h-3 w-3 text-red-500 shrink-0" />
-                    <span className="text-red-600 dark:text-red-400 font-semibold">{cToF(race.temperature) ?? "-"}</span>
-                    <Wind className="h-3 w-3 shrink-0" />
-                    <span>{race.wind || "-"}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <HomeIcon className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground font-medium w-12 shrink-0">Arrival</span>
-                    <Cloud className="h-3 w-3 text-blue-500 shrink-0" />
-                    <span>{race.arrivalWeather || "-"}</span>
-                    <Thermometer className="h-3 w-3 text-red-500 shrink-0" />
-                    <span className="text-red-600 dark:text-red-400 font-semibold">{cToF(race.arrivalTemperature) ?? "-"}</span>
-                    <Wind className="h-3 w-3 shrink-0" />
-                    <span>{race.arrivalWind || "-"}</span>
-                  </div>
+          {/* Key numbers */}
+          <div className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="rounded-2xl bg-white/[0.06] p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-white/50">Birds home</p>
+              <p className="mt-1 font-display text-3xl font-bold tabular">
+                {returned}
+                <span className="text-base font-medium text-white/50"> / {released > 0 ? released : raceItems.length}</span>
+              </p>
+              <p className="mt-0.5 text-xs text-white/50">{released > 0 ? "released" : "entered · none released yet"}</p>
+            </div>
+            <div className="rounded-2xl bg-white/[0.06] p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-white/50">Race velocity</p>
+              <p className="mt-1 font-mono text-xl font-bold tabular sm:text-2xl">
+                {velocityText} <span className="text-sm text-white/50">{velocityUnit}</span>
+              </p>
+              <p className="mt-0.5 text-xs text-white/50">{firstBirdTime ? <>First bird {firstBirdTime}</> : "No arrivals yet"}</p>
+            </div>
+            <div className="rounded-2xl bg-white/[0.06] p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-white/50">Distance</p>
+              <p className="mt-1 font-mono text-xl font-bold tabular sm:text-2xl">
+                {distanceMi.toFixed(3)} <span className="text-sm text-white/50">MI</span>
+              </p>
+              <p className="mt-0.5 text-xs text-white/50">Active lofts: {activeLofts}</p>
+            </div>
+            <div className="col-span-2 rounded-2xl bg-white/[0.06] p-4 text-xs text-white/80 md:col-span-1">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-white/50">Weather</p>
+              <div className="mt-2 space-y-1.5">
+                <div className="flex items-center gap-1.5">
+                  <Building className="h-3.5 w-3.5 shrink-0 text-white/50" />
+                  <span className="w-12 shrink-0 text-white/50">Release</span>
+                  <Cloud className="h-3.5 w-3.5 shrink-0 text-sky-300" />
+                  <span className="truncate">{race.weather || "–"}</span>
+                  <Thermometer className="h-3.5 w-3.5 shrink-0 text-rose-300" />
+                  <span className="font-semibold">{cToF(race.temperature) ?? "–"}</span>
+                  <Wind className="h-3.5 w-3.5 shrink-0 text-white/60" />
+                  <span className="truncate">{race.wind || "–"}</span>
                 </div>
-
-                {/* Release Date & Time */}
-                <div className="border border-border rounded-lg p-2 text-center bg-card text-card-foreground">
-                  <div className="text-sm font-bold">{formatDateTime(race.startTime)}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wide">Release Date & Time</div>
-                </div>
-
-                {/* Distance */}
-                <div className="border border-border rounded-lg p-2 text-center bg-card text-card-foreground">
-                  <div className="text-base font-bold">
-                    {distanceMi.toFixed(3)} <span className="text-xs text-muted-foreground">MI</span>
-                  </div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wide">Distance</div>
-                </div>
-
-                {/* Race Velocity */}
-                <div className="border border-border rounded-lg p-2 text-center bg-card text-card-foreground">
-                  <div className="text-base font-bold text-red-600 dark:text-red-400">
-                    {raceVelocity != null ? (velocityUnit === "MPM" ? (raceVelocity * 0.9144).toFixed(2) : raceVelocity.toFixed(2)) : "-"}{" "}
-                    <span className="text-xs">{velocityUnit}</span>
-                  </div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wide">Race Velocity</div>
-                </div>
-              </div>
-
-              {/* Stats + actions row */}
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                <span className="text-2xl font-bold tabular-nums leading-none">
-                  {released > 0 ? (
-                    <>
-                      {returned} <span className="text-sm font-normal text-muted-foreground">home of {released} released</span>
-                    </>
-                  ) : (
-                    <span className="text-sm font-normal text-muted-foreground">
-                      No birds released yet · {raceItems.length} entered
-                    </span>
-                  )}
-                </span>
-                {firstBirdTime && <span>First bird: <span className="font-bold font-mono">{firstBirdTime}</span></span>}
-                <span>Active Lofts: <span className="font-bold">{activeLofts}</span></span>
-                {isPartialRelease && (
-                  <Badge className="bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300 border border-purple-300 dark:border-purple-700 font-medium">
-                    Partial Release
-                  </Badge>
-                )}
-                {/* Action buttons inline */}
-                <div className="ml-auto flex items-center gap-2 flex-wrap">
-                  <Button size="sm" variant="outline" className="gap-1.5 h-7 text-xs" onClick={shareRace}>
-                    {shared ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Share2 className="h-3.5 w-3.5" />}
-                    {shared ? "Link copied" : "Share"}
-                  </Button>
-                  <RaceWindButton raceId={raceId} />
-                  {currentUserId && (
-                    <Button
-                      size="sm"
-                      variant={myTeamOnly ? "default" : "outline"}
-                      className={myTeamOnly ? "bg-purple-600 hover:bg-purple-700 text-white gap-1.5 h-7 text-xs" : "gap-1.5 h-7 text-xs"}
-                      onClick={() => setMyTeamOnly((v) => !v)}
-                    >
-                      <Users className="h-3.5 w-3.5" />
-                      {myTeamOnly ? "Show All" : "My Team"}
-                    </Button>
-                  )}
-                  <button
-                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                    onClick={() => setSoundEnabled((v) => !v)}
-                  >
-                    <span className="text-xs">Sound:</span>
-                    {soundEnabled ? <Volume2 className="h-4 w-4 text-green-600" /> : <VolumeX className="h-4 w-4" />}
-                  </button>
+                <div className="flex items-center gap-1.5">
+                  <HomeIcon className="h-3.5 w-3.5 shrink-0 text-white/50" />
+                  <span className="w-12 shrink-0 text-white/50">Arrival</span>
+                  <Cloud className="h-3.5 w-3.5 shrink-0 text-sky-300" />
+                  <span className="truncate">{race.arrivalWeather || "–"}</span>
+                  <Thermometer className="h-3.5 w-3.5 shrink-0 text-rose-300" />
+                  <span className="font-semibold">{cToF(race.arrivalTemperature) ?? "–"}</span>
+                  <Wind className="h-3.5 w-3.5 shrink-0 text-white/60" />
+                  <span className="truncate">{race.arrivalWind || "–"}</span>
                 </div>
               </div>
             </div>
           </div>
-        </CardContent>
-        {/* Progress bar */}
-        <div className="h-1 w-full bg-muted">
-          <div className="h-full bg-red-500 transition-all duration-500" style={{ width: `${(released > 0 ? (returned / released) * 100 : 0)}%` }} />
+
+          {/* Progress + actions */}
+          <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-center">
+            <div className="flex-1">
+              <div className="flex justify-between text-xs text-white/60">
+                <span>Returned</span>
+                <span className="tabular">{Math.round(homePct)}%</span>
+              </div>
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-linear-to-r from-live to-warning transition-all duration-700"
+                  style={{ width: `${Math.max(homePct, returned > 0 ? 2 : 0)}%` }}
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 [&_button]:border-white/15 [&_button]:bg-white/5 [&_button]:text-white [&_button:hover]:bg-white/10 [&_button:hover]:text-white">
+              <Button size="sm" variant="outline" className="gap-1.5" onClick={shareRace}>
+                {shared ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Share2 className="h-3.5 w-3.5" />}
+                {shared ? "Link copied" : "Share"}
+              </Button>
+              <RaceWindButton raceId={raceId} />
+              {currentUserId && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className={myTeamOnly ? "gap-1.5 !bg-primary !border-primary" : "gap-1.5"}
+                  onClick={() => setMyTeamOnly((v) => !v)}
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  {myTeamOnly ? "Show all" : "My team"}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                onClick={() => setSoundEnabled((v) => !v)}
+                aria-pressed={soundEnabled}
+              >
+                {soundEnabled ? <Volume2 className="h-3.5 w-3.5 text-emerald-300" /> : <VolumeX className="h-3.5 w-3.5" />}
+                Sound {soundEnabled ? "on" : "off"}
+              </Button>
+            </div>
+          </div>
         </div>
-      </Card>
+      </section>
+
+      <RaceRouteCard
+        race={{
+          id: race.id,
+          name: race.name,
+          description: race.description,
+          distance: race.distance,
+          startTime: race.startTime,
+          status: race.status,
+          location: race.location,
+          event: race.event ? { id: race.event.id, name: race.event.name } : null,
+        }}
+      />
 
       {/* GPS disabled for now (re-enable after deploy/testing) */}
       {/* <LiveTransit raceId={raceId} /> */}
@@ -468,12 +472,12 @@ export default function PublicRacePage() {
       {/* 4-tab nav + Results */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         {/* Tab bar styled like reference */}
-        <div className="flex items-center gap-1 flex-wrap">
-          <TabsList className="h-auto p-1 gap-1 bg-card border">
+        <div className="-mx-4 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
+          <TabsList className="h-11 w-max">
             <TabsTrigger value="arrivals" className="gap-1.5 text-sm px-3 py-1.5">
               <span className="text-base leading-none">≡</span> Arrivals
             </TabsTrigger>
-            <TabsTrigger value="golive" className="gap-1.5 text-sm px-3 py-1.5 data-[state=active]:text-red-600 data-[state=active]:bg-red-50 dark:data-[state=active]:bg-red-950/40">
+            <TabsTrigger value="golive" className="gap-1.5 text-sm px-3 py-1.5 data-[state=active]:text-live">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
@@ -482,7 +486,7 @@ export default function PublicRacePage() {
             </TabsTrigger>
             <TabsTrigger
               value="avgspeed"
-              className="gap-1.5 text-sm px-3 py-1.5 data-[state=active]:text-green-600 data-[state=active]:bg-green-50 dark:data-[state=active]:bg-green-950/40"
+              className="gap-1.5 text-sm px-3 py-1.5 data-[state=active]:text-success"
             >
               <Gauge className="h-3.5 w-3.5" /> Avg. Speed
             </TabsTrigger>
@@ -499,7 +503,7 @@ export default function PublicRacePage() {
         <TabsContent value="arrivals" className="mt-4">
           <Card>
             <CardContent className="p-4 md:p-6">
-              <h2 className="text-center text-lg font-bold text-blue-600 mb-4">Arrival Results by Rank</h2>
+              <h2 className="mb-4 font-display text-xl font-bold">Arrival results by rank</h2>
               <ArrivalCards rows={arrivalRows} isMine={isMine} velocityUnit={velocityUnit} />
               <div className="hidden md:block">
                 <DataTable
@@ -540,7 +544,7 @@ export default function PublicRacePage() {
         <TabsContent value="all" className="mt-4">
           <Card>
             <CardContent className="p-4 md:p-6">
-              <h2 className="text-center text-lg font-bold text-foreground mb-4">All Birds</h2>
+              <h2 className="mb-4 font-display text-xl font-bold">All birds</h2>
               {/* Phones: tabs above the cards; desktop: in the table toolbar next to search */}
               <div className="mb-4 md:hidden">{viewTabs}</div>
               {allView === "latest" && (

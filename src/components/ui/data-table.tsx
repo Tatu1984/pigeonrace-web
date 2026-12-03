@@ -361,13 +361,13 @@ export function DataTable<TData, TValue>({
           onColumnOrderChange={setColumnOrder}
         />
       </div>
-      <div className="overflow-auto relative rounded-md border max-h-[65vh]">
+      <div className="overflow-auto relative rounded-xl border bg-card shadow-sm max-h-[65vh]">
         <Table>
-          <TableHeader className="bg-primary sticky top-0 z-10">
+          <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan} className="text-primary-foreground font-medium">
+                  <TableHead key={header.id} colSpan={header.colSpan} className="">
                     {header.isPlaceholder
                       ? null
                       : flexRender(header.column.columnDef.header, header.getContext())}

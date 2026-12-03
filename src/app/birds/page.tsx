@@ -65,9 +65,13 @@ export default function BirdsPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">My Birds</h1>
+    <div className="container mx-auto space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">My loft</p>
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">My birds</h1>
+          <p className="text-muted-foreground">Every bird in your loft, with band, colour and race entries.</p>
+        </div>
         <div className="flex items-center gap-2">
           <ExportButton kind="birds" />
           <Button onClick={handleAdd}>

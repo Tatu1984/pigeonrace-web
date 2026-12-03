@@ -88,9 +88,13 @@ export default function PaymentsPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Payments</h1>
+    <div className="container mx-auto space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Billing</p>
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Payments</h1>
+          <p className="text-muted-foreground">Entry fees, balances and receipts across your events.</p>
+        </div>
         <div className="flex items-center gap-2">
           <Select value={eventFilter} onValueChange={setEventFilter}>
             <SelectTrigger className="w-56">

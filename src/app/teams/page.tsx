@@ -209,12 +209,13 @@ export default function TeamsPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="container mx-auto space-y-8 px-4 py-8 sm:px-6 sm:py-10">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">My Teams</h1>
-          <p className="text-sm text-muted-foreground">Your teams and their registered birds.</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">My loft</p>
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">My teams</h1>
+          <p className="text-muted-foreground">Your teams and their registered birds.</p>
         </div>
         <Button onClick={openAdd}>
           <Plus className="h-4 w-4 mr-2" />

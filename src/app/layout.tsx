@@ -1,26 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Header } from "@/components/header";
+import { SiteFooter } from "@/components/site-footer";
 import { SettingsProvider } from "@/lib/settings-context";
 import { brand } from "@/lib/brand";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const display = Bricolage_Grotesque({ variable: "--font-display-face", subsets: ["latin"], display: "swap" });
+const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: brand.name,
-  description: "Race the birds",
+  description: "Live pigeon race tracking, results and loft management.",
 };
 
 export default function RootLayout({
@@ -31,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning style={{ "--brand-primary": brand.primaryColor } as React.CSSProperties}>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${inter.variable} ${display.variable} ${mono.variable} min-h-svh antialiased`}
       >
         <ThemeProvider
           attribute="class"
@@ -44,6 +39,7 @@ export default function RootLayout({
               <Toaster richColors />
               <Header />
               {children}
+              <SiteFooter />
             </SettingsProvider>
           </QueryProvider>
         </ThemeProvider>

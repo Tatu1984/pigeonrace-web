@@ -240,8 +240,12 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <h1 className="text-3xl font-bold">Profile Settings</h1>
+    <div className="container mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+      <div className="space-y-1.5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-primary">Account</p>
+        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Profile settings</h1>
+        <p className="text-muted-foreground">Your personal details, loft information and preferences.</p>
+      </div>
 
       <Tabs defaultValue="profile" className="w-full">
         <TabsList>
