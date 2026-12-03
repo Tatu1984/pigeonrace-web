@@ -459,14 +459,6 @@ export default function ProfilePage() {
                       </p>
                     </div>
 
-                    {/* Role (Read-only) */}
-                    <div className="space-y-2">
-                      <Label>Role</Label>
-                      <Input value={userData.role} disabled />
-                      <p className="text-sm text-muted-foreground">
-                        Role is managed by administrators
-                      </p>
-                    </div>
                   </div>
 
                   {/* Right side - Profile Image */}

@@ -49,13 +49,14 @@
   --chart-4: oklch(0.63 0.22 25);
   --chart-5: oklch(0.6 0.18 300);
 
-  --sidebar: oklch(0.2 0.035 262);
-  --sidebar-foreground: oklch(0.88 0.015 258);
+  /* Light sidebar in light mode (dark values live under .dark) */
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.38 0.03 262);
   --sidebar-primary: var(--brand-primary);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.27 0.035 262);
-  --sidebar-accent-foreground: oklch(0.98 0.005 258);
-  --sidebar-border: oklch(0.29 0.03 262);
+  --sidebar-accent: oklch(0.955 0.01 258);
+  --sidebar-accent-foreground: oklch(0.2 0.03 262);
+  --sidebar-border: oklch(0.915 0.01 258);
   --sidebar-ring: var(--brand-primary);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -223,6 +224,32 @@
       radial-gradient(700px 300px at -10% 110%, color-mix(in oklab, var(--brand-primary) 25%, transparent), transparent 60%),
       oklch(0.17 0.035 264);
     color: oklch(0.97 0.005 258);
+  }
+  /* Hero surface that follows the theme: brand-tinted light in light mode, ink in dark mode */
+  .surface-hero {
+    background:
+      radial-gradient(1100px 420px at 85% -10%, color-mix(in oklab, var(--brand-primary) 18%, transparent), transparent 65%),
+      radial-gradient(700px 300px at -10% 110%, color-mix(in oklab, var(--brand-primary) 10%, transparent), transparent 60%),
+      color-mix(in oklab, var(--brand-primary) 3%, var(--background));
+    color: var(--foreground);
+  }
+  .dark .surface-hero {
+    background:
+      radial-gradient(1200px 400px at 85% -10%, color-mix(in oklab, var(--brand-primary) 45%, transparent), transparent 60%),
+      radial-gradient(700px 300px at -10% 110%, color-mix(in oklab, var(--brand-primary) 25%, transparent), transparent 60%),
+      oklch(0.17 0.035 264);
+  }
+  /* Headline accent: brand gradient that reads on both light and dark */
+  .text-gradient-brand-adaptive {
+    background: linear-gradient(100deg, var(--brand-primary), color-mix(in oklab, var(--brand-primary) 55%, #22d3ee));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .text-gradient-brand-adaptive {
+    background: linear-gradient(100deg, oklch(1 0 0), color-mix(in oklab, var(--brand-primary) 55%, white));
+    -webkit-background-clip: text;
+    background-clip: text;
   }
   .text-gradient-brand {
     background: linear-gradient(100deg, oklch(1 0 0), color-mix(in oklab, var(--brand-primary) 55%, white));

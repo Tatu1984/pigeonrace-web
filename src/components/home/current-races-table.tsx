@@ -45,7 +45,7 @@ function StatusPill({ race }: { race: ListRace }) {
   return <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">Finished</span>;
 }
 
-/** "Current training & races": the most recent liberations across all public events. */
+/** "Recent training & races": the most recent liberations across all public events. */
 export function CurrentRacesTable({ logos, limit = 12 }: { logos: LogoLookup; limit?: number }) {
   const { data, isPending, isError } = useQuery<{ races: ListRace[] }>({
     queryKey: ["breeder", "races", "recent", limit],
@@ -94,7 +94,7 @@ export function CurrentRacesTable({ logos, limit = 12 }: { logos: LogoLookup; li
                 className={cn(
                   "group border-b border-border/60 transition-colors last:border-0 hover:bg-primary/[0.04]",
                   i % 2 === 1 && "bg-muted/25",
-                  live && "bg-live/[0.04]"
+                  live && "bg-cyan-500/[0.07] hover:bg-cyan-500/[0.1] dark:bg-cyan-400/[0.08]"
                 )}
               >
                 <td className="px-4 py-2.5">

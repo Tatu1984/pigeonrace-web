@@ -104,11 +104,11 @@ export default function Home() {
   return (
     <main>
       {/* ------------------------------------------------------------------ HERO */}
-      <section className="surface-ink relative overflow-hidden">
+      <section className="surface-hero relative overflow-hidden border-b">
         <div className="bg-grid absolute inset-0 opacity-[0.35] [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]" />
         <div className="container relative mx-auto grid grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-20">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80 backdrop-blur">
+            <div className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-3 py-1 text-xs font-semibold text-muted-foreground shadow-sm backdrop-blur">
               {liveRaces.length > 0 ? (
                 <>
                   <span className="live-dot" />
@@ -123,9 +123,9 @@ export default function Home() {
             <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
               Every race. Every bird.
               <br />
-              <span className="text-gradient-brand">Live from the loft.</span>
+              <span className="text-gradient-brand-adaptive">Live from the loft.</span>
             </h1>
-            <p className="mt-5 max-w-lg text-base text-white/70 sm:text-lg">
+            <p className="mt-5 max-w-lg text-base text-muted-foreground sm:text-lg">
               Follow one-loft races as birds clock in, check results and averages the second they land, and manage your
               entries, birds and payments in one place.
             </p>
@@ -136,13 +136,13 @@ export default function Home() {
                 </Link>
               </Button>
               {session?.user ? (
-                <Button asChild size="lg" variant="outline" className="border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                <Button asChild size="lg" variant="outline">
                   <Link href="/birds">
                     <Bird className="h-4 w-4" /> My birds
                   </Link>
                 </Button>
               ) : (
-                <Button asChild size="lg" variant="outline" className="border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                <Button asChild size="lg" variant="outline">
                   <Link href="/signup">
                     Create free account <ArrowRight className="h-4 w-4" />
                   </Link>
@@ -151,14 +151,14 @@ export default function Home() {
             </div>
 
             {/* Stats */}
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-6">
+            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t pt-6">
               {[
                 { label: "Live races", value: liveRaces.length },
                 { label: "Birds racing", value: birdsRacing },
                 { label: "Open events", value: openEvents },
               ].map((s) => (
                 <div key={s.label}>
-                  <dt className="text-xs font-medium uppercase tracking-wider text-white/50">{s.label}</dt>
+                  <dt className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{s.label}</dt>
                   <dd className="mt-1 font-display text-3xl font-bold tabular">{loading ? "–" : s.value}</dd>
                 </div>
               ))}
@@ -169,28 +169,28 @@ export default function Home() {
           <div className="relative min-w-0">
             <div className="absolute -inset-6 rounded-[2rem] bg-[var(--brand-glow)] opacity-40 blur-3xl" />
             {loading ? (
-              <Skeleton className="relative h-80 rounded-3xl bg-white/10" />
+              <Skeleton className="relative h-80 rounded-3xl" />
             ) : spotlight ? (
               <Link
                 href={`/races/${spotlight.id}`}
-                className="group relative block rounded-3xl border border-white/15 bg-white/[0.06] p-6 shadow-2xl backdrop-blur-xl transition-colors hover:bg-white/[0.09]"
+                className="group relative block rounded-3xl border bg-card/80 p-6 shadow-2xl backdrop-blur-xl transition-colors hover:bg-card dark:bg-white/[0.06] dark:hover:bg-white/[0.09]"
               >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-2 rounded-full bg-live px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
                     <span className="size-1.5 animate-pulse rounded-full bg-white" /> Live now
                   </span>
-                  <span className="flex items-center gap-1.5 font-mono text-sm font-semibold text-white/80">
+                  <span className="flex items-center gap-1.5 font-mono text-sm font-semibold text-muted-foreground">
                     <Timer className="h-4 w-4" />
                     <RaceClock startTime={spotlight.startTime} />
                   </span>
                 </div>
                 <div className="mt-6 flex items-center gap-4">
-                  <EventAvatar event={spotlight.event} className="size-16 border-white/20" />
+                  <EventAvatar event={spotlight.event} className="size-16" />
                   <div className="min-w-0">
-                    <p className="truncate text-sm text-white/60">{spotlight.event.name}</p>
+                    <p className="truncate text-sm text-muted-foreground">{spotlight.event.name}</p>
                     <p className="truncate font-display text-2xl font-bold">{spotlight.name}</p>
                     {spotlight.location && (
-                      <p className="mt-0.5 flex items-center gap-1 truncate text-sm text-white/60">
+                      <p className="mt-0.5 flex items-center gap-1 truncate text-sm text-muted-foreground">
                         <MapPin className="h-3.5 w-3.5" /> {spotlight.location}
                       </p>
                     )}
@@ -202,20 +202,20 @@ export default function Home() {
                     { label: "Velocity", value: calcVelocity(spotlight.distance, spotlight.startTime, velocityUnit) },
                     { label: "Returned", value: `${spotlight.arrivedCount ?? 0}/${spotlight._count?.raceItems ?? 0}` },
                   ].map((s) => (
-                    <div key={s.label} className="rounded-2xl bg-white/[0.06] p-3">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-white/50">{s.label}</p>
+                    <div key={s.label} className="rounded-2xl bg-muted/70 p-3 dark:bg-white/[0.06]">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{s.label}</p>
                       <p className="mt-1 truncate font-mono text-base font-bold tabular">{s.value}</p>
                     </div>
                   ))}
                 </div>
                 <div className="mt-5">
-                  <div className="flex justify-between text-xs text-white/60">
+                  <div className="flex justify-between text-xs text-muted-foreground">
                     <span>Birds home</span>
                     <span className="tabular">
                       {birdsHome} of {birdsRacing} across live races
                     </span>
                   </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted dark:bg-white/10">
                     <div
                       className="h-full rounded-full bg-linear-to-r from-live to-warning"
                       style={{
@@ -227,18 +227,18 @@ export default function Home() {
                     />
                   </div>
                 </div>
-                <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-sm font-semibold">
-                  <span className="text-white/70">Open the live results board</span>
+                <div className="mt-6 flex items-center justify-between border-t pt-4 text-sm font-semibold">
+                  <span className="text-muted-foreground">Open the live results board</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </div>
               </Link>
             ) : (
-              <div className="relative rounded-3xl border border-white/15 bg-white/[0.06] p-8 text-center backdrop-blur-xl">
-                <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-white/10">
-                  <Radio className="h-7 w-7 text-white/70" />
+              <div className="relative rounded-3xl border bg-card/80 p-8 text-center backdrop-blur-xl dark:bg-white/[0.06]">
+                <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-muted">
+                  <Radio className="h-7 w-7 text-muted-foreground" />
                 </div>
                 <p className="mt-4 font-display text-xl font-bold">No race in the air right now</p>
-                <p className="mt-1 text-sm text-white/60">Check the calendar for the next liberation.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Check the calendar for the next liberation.</p>
                 <Button asChild variant="secondary" className="mt-6">
                   <Link href="/races/calendar">View race calendar</Link>
                 </Button>
@@ -263,11 +263,11 @@ export default function Home() {
       )}
 
       <div className="container mx-auto space-y-16 px-4 py-14 sm:px-6">
-        {/* ------------------------------------- CURRENT TRAINING & RACES + MESSAGES */}
+        {/* -------------------------------------- RECENT TRAINING & RACES + MESSAGES */}
         <div className="grid grid-cols-1 gap-10 xl:grid-cols-[1.55fr_1fr]">
           <section className="min-w-0">
             <SectionHeader
-              title="Current training & races"
+              title="Recent training & races"
               icon={<Flag className="h-5 w-5 text-primary" />}
               action={
                 <Button asChild variant="ghost" size="sm">

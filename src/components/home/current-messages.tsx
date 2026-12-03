@@ -86,7 +86,7 @@ export function CurrentMessages({ messages }: { messages: HomeMessage[] }) {
               className={cn(
                 "group flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none",
                 i > 0 && "border-t",
-                i === 0 && "bg-warning/10 hover:bg-warning/15"
+                i === 0 && "bg-cyan-500/[0.07] hover:bg-cyan-500/[0.1] dark:bg-cyan-400/[0.08]"
               )}
             >
               <EventAvatar event={m.event} className="size-16 shrink-0 rounded-2xl" />

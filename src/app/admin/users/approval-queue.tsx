@@ -139,9 +139,6 @@ export function ApprovalQueue({ isSuperAdmin }: { isSuperAdmin: boolean }) {
           <CardTitle className="flex items-center gap-2 font-sans text-sm font-semibold">
             <ShieldQuestion className="h-4 w-4" />
             Registrations
-            {(counts.PENDING ?? 0) > 0 && (
-              <Badge variant="warning" className="ml-1">{counts.PENDING} waiting</Badge>
-            )}
           </CardTitle>
           <div className="flex flex-wrap gap-1.5">
             {FILTERS.map((f) => (
