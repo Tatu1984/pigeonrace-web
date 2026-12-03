@@ -302,7 +302,7 @@ export default function PublicRacePage() {
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary to-[color-mix(in_oklab,var(--brand-primary)_55%,black)]">
                     <span className="font-display text-xl font-bold text-white">
-                      {(race.event?.name ?? race.description ?? "").substring(0, 2).toUpperCase()}
+                      {(race.event?.shortName || race.event?.name || race.description || "").substring(0, 2).toUpperCase()}
                     </span>
                   </div>
                 )}
@@ -464,6 +464,8 @@ export default function PublicRacePage() {
           location: race.location,
           event: race.event ? { id: race.event.id, name: race.event.name } : null,
         }}
+        station={(race as Race & { raceStation?: { name: string | null; latitude: number | null; longitude: number | null } | null }).raceStation}
+        loft={race.event ? { latitude: race.event.latitude, longitude: race.event.longitude } : null}
       />
 
       {/* GPS disabled for now (re-enable after deploy/testing) */}

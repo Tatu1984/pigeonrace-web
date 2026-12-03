@@ -7,7 +7,29 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDemoRoutes, type DemoRaceInput } from "@/lib/demo-route";
 
 /** Release point → loft route for one race. Falls back to a labelled example route when coordinates are missing. */
-export function RaceRouteCard({ race }: { race: DemoRaceInput }) {
+export function RaceRouteCard({
+  race,
+  station,
+  loft,
+}: {
+  race: DemoRaceInput;
+  /** Release station and event loft coordinates, when the race has them. */
+  station?: { name: string | null; latitude: number | null; longitude: number | null } | null;
+  loft?: { latitude: number | null; longitude: number | null } | null;
+}) {
+  const ownRoute: MapRace | null =
+    station?.latitude != null && station.longitude != null && loft?.latitude != null && loft.longitude != null
+      ? {
+          id: race.id,
+          name: race.name,
+          description: race.description ?? null,
+          distance: race.distance,
+          startTime: race.startTime,
+          status: race.status ?? null,
+          station: { name: station.name, lat: station.latitude, lng: station.longitude },
+          loft: { eventId: race.event?.id ?? 0, name: race.event?.name ?? null, lat: loft.latitude, lng: loft.longitude },
+        }
+      : null;
   const { data, isPending } = useQuery<{ races: MapRace[] }>({
     queryKey: ["breeder", "races", "live-map"],
     queryFn: async () => {
@@ -16,7 +38,7 @@ export function RaceRouteCard({ race }: { race: DemoRaceInput }) {
       return res.json();
     },
   });
-  const real = data?.races?.find((r) => r.id === race.id);
+  const real = ownRoute ?? data?.races?.find((r) => r.id === race.id);
   const demo = useDemoRoutes([race], !isPending && !real);
   const routes = real ? [real] : demo.routes;
   const loading = isPending || (!real && demo.isPending);

@@ -25,6 +25,7 @@ export async function GET(request: Request) {
         where: { AND: [{ id: parseInt(raceId) }, visibility] },
         include: {
           raceType: true,
+          raceStation: { select: { name: true, latitude: true, longitude: true } },
           seasonRel: { include: { event: true } },
         },
       });
@@ -36,8 +37,9 @@ export async function GET(request: Request) {
         );
       }
 
+      // Races hang off a season now; expose the event directly too, as the race page reads race.event.
       return NextResponse.json(
-        { race, message: "Race fetched successfully" },
+        { race: { ...race, event: race.seasonRel?.event ?? null }, message: "Race fetched successfully" },
         { status: 200 }
       );
     }

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { approvedInventory } from "@/lib/entry-filters";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { eventVisibilityFilter } from "@/lib/visibility";
 
 export async function GET(
   req: NextRequest,
@@ -14,8 +17,11 @@ export async function GET(
       return NextResponse.json({ error: "Invalid event ID" }, { status: 400 });
     }
 
-    const event = await prisma.event.findUnique({
-      where: { id: eventId },
+    // Private events only for registered breeders and staff (same rule as event lists).
+    const session = await auth.api.getSession({ headers: await headers() });
+    const visibility = await eventVisibilityFilter(session?.user?.id, session?.user?.role);
+    const event = await prisma.event.findFirst({
+      where: { AND: [{ id: eventId }, visibility] },
       include: {
         eventType: true,
         createdBy: { select: { name: true } }, // public: organizer name only, no email/ssn
@@ -55,17 +61,19 @@ export async function GET(
     }
 
     // find active season to count birds via seasonId
-    const activeSeason = event.seasons.find((s: any) => s.isActive) ?? event.seasons[0];
+    const activeSeason = event.seasons.find((s) => s.isActive) ?? event.seasons[0];
     const birdCount = activeSeason
       ? await prisma.eventInventoryItem.count({
           where: { eventInventory: { seasonId: activeSeason.id, ...approvedInventory }, deletedAt: null },
         })
       : 0;
 
-    const raceCount = event.seasons.reduce((acc: number, s: any) => acc + (s.races?.length ?? 0), 0);
+    const raceCount = event.seasons.reduce((acc, s) => acc + (s.races?.length ?? 0), 0);
 
     return NextResponse.json({
-      event,
+      // Races now live under seasons; the public event page (Results tab) reads
+      // event.races, so expose the current season's races there.
+      event: { ...event, races: activeSeason?.races ?? [] },
       stats: {
         breeders: event._count.seasons,
         birds: birdCount,
