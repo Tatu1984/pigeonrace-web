@@ -1,7 +1,7 @@
 services:
   app:
     # Built by .github/workflows/docker-image.yml; APP_TAG pins a commit sha for rollback.
-    image: ghcr.io/infps/pigeon_pulse:${APP_TAG:-latest}
+    image: ghcr.io/tatu1984/pigeonrace-web:${APP_TAG:-latest}
     env_file: .env
     restart: unless-stopped
 
